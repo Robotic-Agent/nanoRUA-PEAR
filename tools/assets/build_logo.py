@@ -1,7 +1,7 @@
-"""The PEAR-eLite logo from its pixel cells: SVGs for light and dark pages (one rect per horizontal run of one color,
+"""The nanoRUA-PEAR logo from its pixel cells: SVGs for light and dark pages (one rect per horizontal run of one color,
 shape-rendering crispEdges, so it stays sharp at any size) and a PNG in which every cell is a whole number of pixels.
 
-usage: python tools/assets/build_logo.py docs/assets/pear_elite_logo_cells.json docs/assets
+usage: python tools/assets/build_logo.py docs/assets/nanorua_pear_logo_cells.json docs/assets
 """
 import json, sys
 from PIL import Image
@@ -14,9 +14,10 @@ def norm(cells):
     x0 = min(k[0] for k in ks); y0 = min(k[1] for k in ks)
     return {(i - x0, j - y0): c for (i, j), c in ks.items()}
 pear, text = norm(d["pear"]), norm(d["text"])
-# placement in SVG units, from the source's bounding boxes (pear left 190, text left 77 / top 485)
-PEAR_X, PEAR_Y = round(190 / PX_PER_UNIT), 0
-TEXT_X, TEXT_Y = round(77 / PX_PER_UNIT), round(485 / PX_PER_UNIT)
+# placement in SVG units: the pear centered above the text
+text_units = (max(k[0] for k in text) + 1) * TEXT_CELL; pear_units = (max(k[0] for k in pear) + 1) * PEAR_CELL
+PEAR_X, PEAR_Y = max(0, (text_units - pear_units) // 2), 0
+TEXT_X, TEXT_Y = 0, round(485 / PX_PER_UNIT)
 def runs(cells):
     out = []
     for j in sorted({k[1] for k in cells}):
@@ -43,9 +44,9 @@ def svg(text_color):
         rects.append(f'<rect x="{TEXT_X + i * TEXT_CELL - x_min}" y="{TEXT_Y + j * TEXT_CELL - y_min}" width="{n * TEXT_CELL}" height="{TEXT_CELL}"/>')
     rects.append("</g>")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W * 2}" height="{H * 2}" '
-            f'shape-rendering="crispEdges" role="img" aria-label="PEAR-eLite">\n<title>PEAR-eLite</title>\n' + "\n".join(rects) + "\n</svg>\n")
-open(f"{out_dir}/pear_elite_logo_light.svg", "w").write(svg("#000000"))
-open(f"{out_dir}/pear_elite_logo_dark.svg", "w").write(svg("#f0f6fc"))
+            f'shape-rendering="crispEdges" role="img" aria-label="nanoRUA-PEAR">\n<title>nanoRUA-PEAR</title>\n' + "\n".join(rects) + "\n</svg>\n")
+open(f"{out_dir}/nanorua_pear_logo_light.svg", "w").write(svg("#000000"))
+open(f"{out_dir}/nanorua_pear_logo_dark.svg", "w").write(svg("#f0f6fc"))
 # raster: every SVG unit -> S pixels, so each cell is a whole number of pixels
 S = 4
 im = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
@@ -53,5 +54,5 @@ for cells, ox, oy, cs, fixed in ((pear, PEAR_X, PEAR_Y, PEAR_CELL, None), (text,
     for (i, j), c in cells.items():
         x = (ox + i * cs - x_min) * S; y = (oy + j * cs - y_min) * S
         im.paste(tuple(fixed or c) + (255,), (x, y, x + cs * S, y + cs * S))
-im.save(f"{out_dir}/pear_elite_logo.png", optimize=True)
+im.save(f"{out_dir}/nanorua_pear_logo.png", optimize=True)
 print("viewBox", W, H, "png", im.size, "rects", len(runs(pear)) + len(runs(text)))
