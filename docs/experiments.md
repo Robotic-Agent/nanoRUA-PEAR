@@ -1,8 +1,8 @@
-# PEAR-eLite：PEAR-27B 思维链退火、小模型蒸馏与 slime 适配
+# nanoRUA-PEAR：PEAR-27B 思维链退火、小模型蒸馏与 slime 适配
 
 本仓库基于 [mit-han-lab/pear](https://github.com/mit-han-lab/pear) 提交 `f32aa1f`（前身为 pear-lite），目标是把 Qwen3.8-27B-PEAR-LIBERO_only（下称 PEAR-27B）轻量化到多数实验室能研究的规模：缩短它的思维链，并把它蒸馏到 Qwen3.5-4B/9B 学生模型。verl 配方在 8 × RTX 5090（32 GB，SM120）上运行，slime 配方在 8 × H100 上运行。LIBERO 结果为初步验证，后续计划换用更不易过拟合的环境（包括游戏强化学习环境，见第 9 节）。
 
-第 1–7 节为 pear-lite 阶段的记录；第 8 节起为 PEAR-eLite 新增内容。
+第 1–7 节为 pear-lite 阶段的记录；第 8 节起为 nanoRUA-PEAR 新增内容。
 
 ## 1. 相对上游的改动
 
@@ -133,7 +133,7 @@ modelscope download --dataset candlest/pear-libero-trajectories --local_dir ./pe
 2. 修复后重训 R1，并重新评测。
 3. OPD 在 32k 上复核（修复后）。
 
-## 8. PEAR-eLite 新增内容
+## 8. nanoRUA-PEAR 新增内容
 
 ### 8.1 学生 SFT v2（Qwen3.5-4B，verl）
 
